@@ -1,24 +1,27 @@
 """
 CV Information Extractor — Flask backend
-Bridges the frontend with a local Ollama model.
+Menggunakan Groq API sebagai LLM provider (tidak perlu install lokal).
 """
 
 import json
 import os
 import re
 
-import requests
+from dotenv import load_dotenv
+from groq import Groq
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-OLLAMA_MODEL    = os.getenv("OLLAMA_MODEL", "llama3.2")
-FRONTEND_DIR    = os.path.join(os.path.dirname(__file__), "..", "frontend")
-PROMPTS_DIR     = os.path.join(os.path.dirname(__file__), "..", "prompts")
-CONTOH_DIR      = os.path.join(os.path.dirname(__file__), "..", "contoh")
+load_dotenv()  # membaca .env jika ada
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_MODEL   = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+FRONTEND_DIR = os.path.join(os.path.dirname(__file__), "..", "frontend")
+PROMPTS_DIR  = os.path.join(os.path.dirname(__file__), "..", "prompts")
+CONTOH_DIR   = os.path.join(os.path.dirname(__file__), "..", "contoh")
 
 app = Flask(__name__, static_folder=FRONTEND_DIR)
 CORS(app)
@@ -33,37 +36,35 @@ def _load_prompt_template() -> str:
 
 
 # ---------------------------------------------------------------------------
-# Helper: call Ollama /api/generate
+# Helper: call Groq API
 # ---------------------------------------------------------------------------
-def _call_ollama(cv_text: str) -> dict:
+def _call_groq(cv_text: str) -> dict:
+    if not GROQ_API_KEY:
+        raise RuntimeError(
+            "GROQ_API_KEY belum diset. "
+            "Tambahkan ke file .env atau variabel lingkungan."
+        )
+
     template = _load_prompt_template()
     prompt   = template.replace("{{CV_TEXT}}", cv_text.strip())
 
-    payload = {
-        "model":  OLLAMA_MODEL,
-        "prompt": prompt,
-        "stream": False,
-        "options": {"temperature": 0.0},
-    }
-
     try:
-        resp = requests.post(
-            f"{OLLAMA_BASE_URL}/api/generate",
-            json=payload,
-            timeout=120,
+        client = Groq(api_key=GROQ_API_KEY)
+        chat   = client.chat.completions.create(
+            model=GROQ_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.0,
+            max_tokens=1024,
         )
-        resp.raise_for_status()
-    except requests.exceptions.ConnectionError:
-        raise RuntimeError(
-            f"Tidak dapat terhubung ke Ollama di {OLLAMA_BASE_URL}. "
-            "Pastikan Ollama sudah berjalan (`ollama serve`)."
-        )
-    except requests.exceptions.Timeout:
-        raise RuntimeError("Permintaan ke Ollama melebihi batas waktu (120 s).")
-    except requests.exceptions.HTTPError as exc:
-        raise RuntimeError(f"Ollama mengembalikan error: {exc.response.status_code} — {exc.response.text}")
+        raw_text = chat.choices[0].message.content or ""
+    except Exception as exc:
+        err = str(exc)
+        if "api_key" in err.lower() or "authentication" in err.lower() or "401" in err:
+            raise RuntimeError(
+                "API key Groq tidak valid. Periksa kembali nilai GROQ_API_KEY."
+            )
+        raise RuntimeError(f"Groq API error: {err}")
 
-    raw_text = resp.json().get("response", "")
     return _parse_response(raw_text)
 
 
@@ -71,7 +72,6 @@ def _call_ollama(cv_text: str) -> dict:
 # Helper: extract JSON block from model response
 # ---------------------------------------------------------------------------
 def _parse_response(raw: str) -> dict:
-    # Try to find a JSON object in the response
     match = re.search(r"\{.*\}", raw, re.DOTALL)
     if match:
         try:
@@ -80,20 +80,18 @@ def _parse_response(raw: str) -> dict:
         except json.JSONDecodeError:
             pass
 
-    # Fallback: return raw text under a special key
     return {
-        "nama":          None,
-        "pendidikan":    [],
-        "pengalaman":    [],
-        "keahlian":      [],
-        "sertifikasi":   [],
-        "_raw":          raw,
-        "_parse_error":  True,
+        "nama":         None,
+        "pendidikan":   [],
+        "pengalaman":   [],
+        "keahlian":     [],
+        "sertifikasi":  [],
+        "_raw":         raw,
+        "_parse_error": True,
     }
 
 
 def _normalise(data: dict) -> dict:
-    """Ensure all five required keys exist and have the right types."""
     defaults = {
         "nama":        None,
         "pendidikan":  [],
@@ -124,14 +122,14 @@ def static_files(filename):
 
 @app.route("/api/extract", methods=["POST"])
 def extract():
-    body     = request.get_json(silent=True) or {}
-    cv_text  = (body.get("cv_text") or "").strip()
+    body    = request.get_json(silent=True) or {}
+    cv_text = (body.get("cv_text") or "").strip()
 
     if not cv_text:
         return jsonify({"error": "cv_text tidak boleh kosong."}), 400
 
     try:
-        result = _call_ollama(cv_text)
+        result = _call_groq(cv_text)
         return jsonify(result)
     except RuntimeError as exc:
         return jsonify({"error": str(exc)}), 502
@@ -139,7 +137,6 @@ def extract():
 
 @app.route("/api/dummy-cvs", methods=["GET"])
 def list_dummy_cvs():
-    """Return a list of available dummy CV file names."""
     try:
         files = sorted(f for f in os.listdir(CONTOH_DIR) if f.endswith(".txt"))
         return jsonify(files)
@@ -149,8 +146,6 @@ def list_dummy_cvs():
 
 @app.route("/api/dummy-cvs/<filename>", methods=["GET"])
 def get_dummy_cv(filename):
-    """Return the content of a single dummy CV file."""
-    # Security: reject path traversal attempts
     if "/" in filename or "\\" in filename or ".." in filename:
         return jsonify({"error": "Nama file tidak valid."}), 400
     filepath = os.path.join(CONTOH_DIR, filename)
