@@ -1,0 +1,21 @@
+Alexandra Monroe
+alex.monroe@techmail.io | +1 (415) 302-8847 | github.com/alexmonroe
+
+SUMMARY
+Results-driven software engineer with 4+ years of experience building scalable web applications.
+
+EDUCATION
+B.Sc. Computer Science — Greenfield University, California (Graduated 2020)
+
+WORK HISTORY
+Software Engineer II — Nexora Labs, San Francisco, CA (Aug 2022–Present)
+Architected microservices using Go and Kubernetes; reduced deployment time by 40%.
+
+Junior Software Engineer — Stackbridge Inc., Remote (Jun 2020–Jul 2022)
+Developed React front-ends and Django REST APIs; onboarded 3 junior developers.
+
+TECHNICAL SKILLS
+Go, Python, JavaScript, React, Django, Kubernetes, Docker, PostgreSQL, Redis, Git
+
+CREDENTIALS
+AWS Certified Solutions Architect – Associate (Amazon Web Services, 2023)

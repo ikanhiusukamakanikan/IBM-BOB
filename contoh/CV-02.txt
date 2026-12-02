@@ -1,0 +1,20 @@
+Nama: Bagas Ferdiansyah
+Kontak: bagas.ferdi@protonmail.com | LinkedIn: linkedin.com/in/bagasferdi
+
+PENDIDIKAN
+D3 Manajemen Informatika — Politeknik Karya Bangsa, Surabaya (Lulus 2022)
+
+PENGALAMAN
+Junior Data Analyst — CV Mitra Analitika, Surabaya (Apr 2022–Des 2023)
+Mengolah data penjualan menggunakan Excel dan Power BI, membuat laporan mingguan untuk tim manajemen.
+
+PROYEK
+Dashboard Visualisasi Penjualan (2023) — Membangun dashboard interaktif menggunakan Tableau terhubung ke Google Sheets.
+Scraper Data Produk (2022) — Script Python untuk mengumpulkan data harga dari situs e-commerce.
+
+PELATIHAN & WEBINAR
+- Webinar "Data Storytelling" — BI Indonesia Community (2023)
+- Workshop Google Data Studio — Komunitas Analis Muda (2022)
+
+KETERAMPILAN
+Python, SQL, Excel, Power BI, Tableau, Google Sheets

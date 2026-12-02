@@ -1,0 +1,19 @@
+Nama: Dinda Rahayu Pratiwi
+Alamat: Jl. Melati No. 12, Yogyakarta | dinda.rahayu@mail.com | 0812-3456-7890
+
+PENDIDIKAN
+S1 Teknik Informatika — Universitas Nusantara Yogyakarta (2021–sekarang), IPK 3.72
+
+PENGALAMAN MAGANG
+Magang Back-End Developer — PT Sinar Digital, Yogyakarta (Jan–Mar 2024)
+Membangun REST API menggunakan Node.js dan Express, mengelola basis data PostgreSQL.
+
+PROYEK
+Sistem Manajemen Perpustakaan (2023) — Aplikasi web berbasis Flask dan SQLite untuk pencatatan peminjaman buku.
+
+KETERAMPILAN
+Python, JavaScript, Node.js, Flask, PostgreSQL, Git, HTML/CSS
+
+SERTIFIKASI
+- Python for Everybody — Coursera (2023)
+- Dicoding Back-End Developer — Dicoding Indonesia (2024)

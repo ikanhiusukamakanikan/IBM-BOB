@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Information Extractor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <h1>CV Information Extractor</h1>
+      <p class="tagline">Tempel teks CV, ekstrak informasi penting secara otomatis.</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ── LEFT PANEL: Input ─────────────────────────────────────── -->
+    <section class="panel panel-input" aria-label="Area masukan CV">
+      <div class="panel-header">
+        <h2>Teks CV</h2>
+        <div class="dummy-cv-row">
+          <span class="dummy-label">Muat CV Dummy:</span>
+          <div class="dummy-buttons" id="dummyButtons">
+            <!-- populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <textarea
+        id="cvInput"
+        class="cv-textarea"
+        placeholder="Tempelkan teks CV di sini…"
+        spellcheck="false"
+        aria-label="Teks CV"
+      ></textarea>
+
+      <div class="input-actions">
+        <button id="clearBtn" class="btn btn-ghost" type="button">Hapus</button>
+        <button id="extractBtn" class="btn btn-primary" type="button">
+          <span class="btn-label">Ekstrak Informasi</span>
+          <span class="btn-spinner" aria-hidden="true" hidden></span>
+        </button>
+      </div>
+
+      <div id="inputError" class="alert alert-error" role="alert" hidden></div>
+    </section>
+
+    <!-- ── RIGHT PANEL: Results ───────────────────────────────────── -->
+    <section class="panel panel-result" aria-label="Hasil ekstraksi">
+      <div class="panel-header">
+        <h2>Hasil Ekstraksi</h2>
+        <button id="downloadBtn" class="btn btn-secondary" type="button" disabled>
+          Unduh JSON
+        </button>
+      </div>
+
+      <div id="statusMsg" class="status-message" hidden></div>
+
+      <div id="resultCards" class="result-cards" hidden>
+        <!-- Name card -->
+        <div class="result-card card-nama">
+          <div class="card-label">Nama</div>
+          <div class="card-body" id="cardNama">—</div>
+        </div>
+
+        <!-- Education card -->
+        <div class="result-card card-pendidikan">
+          <div class="card-label">Pendidikan</div>
+          <ul class="card-list" id="cardPendidikan"></ul>
+        </div>
+
+        <!-- Experience card -->
+        <div class="result-card card-pengalaman">
+          <div class="card-label">Pengalaman</div>
+          <ul class="card-list" id="cardPengalaman"></ul>
+        </div>
+
+        <!-- Skills card -->
+        <div class="result-card card-keahlian">
+          <div class="card-label">Keahlian</div>
+          <ul class="card-list card-tags" id="cardKeahlian"></ul>
+        </div>
+
+        <!-- Certifications card -->
+        <div class="result-card card-sertifikasi">
+          <div class="card-label">Sertifikasi</div>
+          <ul class="card-list" id="cardSertifikasi"></ul>
+        </div>
+      </div>
+
+      <!-- Raw fallback -->
+      <div id="rawResult" class="raw-result" hidden>
+        <div class="card-label">Respons Mentah (gagal parse)</div>
+        <pre id="rawText"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    CV Information Extractor &mdash; ditenagai Ollama &amp; LLaMA 3
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
